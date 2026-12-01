@@ -25,7 +25,6 @@ Widget buildPaymentInfoCard({
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Header: Amber payment icon + Title
         Row(
           children: [
             Container(

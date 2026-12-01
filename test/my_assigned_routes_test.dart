@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:floret_collector/services/api_endpoints.dart';
 import 'package:floret_collector/features/home/model/collector_route_pickups_model.dart';
-import 'package:floret_collector/features/home/model/location_pickup_model.dart';
 
 void main() {
   group('My Assigned Routes API and Models Tests', () {

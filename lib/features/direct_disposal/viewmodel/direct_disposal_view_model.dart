@@ -12,6 +12,9 @@ class DirectDisposalViewModel extends ViewModel {
 
   DirectDisposalTab _selectedTab = DirectDisposalTab.newRecord;
   List<DirectDisposalLogModel> _logs = [];
+  List<MunicipalityModel> _municipalities = [];
+  MunicipalityModel? _selectedMunicipality;
+  bool _isLoadingMunicipalities = false;
   String _searchQuery = '';
   DateTimeRange? _selectedDateRange;
   bool _isExporting = false;
@@ -31,11 +34,13 @@ class DirectDisposalViewModel extends ViewModel {
   String _gstRateOption = '18% GST';
   // Bag Selection State
   int _bagQuantity = 1;
+  String _localBody = '';
 
   // Validation Errors
   String? _nameError;
   String? _phoneError;
   String? _addressError;
+  String? _municipalityError;
   String? _weightError;
   bool _hasAttemptedSubmit = false;
 
@@ -46,10 +51,17 @@ class DirectDisposalViewModel extends ViewModel {
                 ? getIt<DirectDisposalRepository>()
                 : DirectDisposalRepository()) {
     loadLogs();
+    loadMunicipalities();
   }
 
   DirectDisposalTab get selectedTab => _selectedTab;
   List<DirectDisposalLogModel> get logs => _logs;
+  List<MunicipalityModel> get municipalities => _municipalities;
+  List<String> get municipalityOptions =>
+      _municipalities.map((m) => m.name).toList();
+  String? get selectedMunicipality => _selectedMunicipality?.name;
+  MunicipalityModel? get selectedMunicipalityModel => _selectedMunicipality;
+  bool get isLoadingMunicipalities => _isLoadingMunicipalities;
   String get searchQuery => _searchQuery;
   DateTimeRange? get selectedDateRange => _selectedDateRange;
   bool get isExporting => _isExporting;
@@ -65,7 +77,7 @@ class DirectDisposalViewModel extends ViewModel {
   String get paymentMethod => _paymentMethod;
   String get paymentStatus => _paymentStatus;
   String get gstRateOption => _gstRateOption;
-
+  String get localBody => _localBody;
   // Bag Getters
 
   int get bagQuantity => _bagQuantity;
@@ -75,6 +87,7 @@ class DirectDisposalViewModel extends ViewModel {
   String? get nameError => _nameError;
   String? get phoneError => _phoneError;
   String? get addressError => _addressError;
+  String? get municipalityError => _municipalityError;
   String? get weightError => _weightError;
   bool get hasAttemptedSubmit => _hasAttemptedSubmit;
 
@@ -159,6 +172,43 @@ class DirectDisposalViewModel extends ViewModel {
     notifyListeners();
   }
 
+  Future<void> loadMunicipalities() async {
+    _isLoadingMunicipalities = true;
+    notifyListeners();
+    try {
+      _municipalities = await _repository.fetchMunicipalities();
+      if (_municipalities.isNotEmpty) {
+        final hasCurrent = _selectedMunicipality != null &&
+            _municipalities.any((m) => m.name == _selectedMunicipality!.name);
+        if (!hasCurrent) {
+          _selectedMunicipality = _municipalities.first;
+        }
+        _localBody = _selectedMunicipality?.name ?? '';
+        if (_hasAttemptedSubmit && _localBody.trim().isNotEmpty) {
+          _municipalityError = null;
+        }
+      } else {
+        _selectedMunicipality = null;
+        _localBody = '';
+      }
+    } finally {
+      _isLoadingMunicipalities = false;
+      notifyListeners();
+    }
+  }
+
+  void setMunicipality(String name) {
+    final match = _municipalities.where((m) => m.name == name);
+    if (match.isNotEmpty) {
+      _selectedMunicipality = match.first;
+      _localBody = _selectedMunicipality!.name;
+      if (_hasAttemptedSubmit) {
+        _municipalityError = null;
+      }
+      notifyListeners();
+    }
+  }
+
   Future<Response?> exportLogs({String? collectorId}) async {
     _isExporting = true;
     notifyListeners();
@@ -180,6 +230,10 @@ class DirectDisposalViewModel extends ViewModel {
       _isExporting = false;
       notifyListeners();
     }
+  }
+
+  Future<Response?> downloadDisposalPdf(dynamic id, String savePath) async {
+    return _repository.downloadDisposalPdf(id, savePath);
   }
 
   void setSelectedTab(DirectDisposalTab tab) {
@@ -320,6 +374,13 @@ class DirectDisposalViewModel extends ViewModel {
       _addressError = null;
     }
 
+    if ((_selectedMunicipality?.name ?? _localBody).trim().isEmpty) {
+      _municipalityError = 'Municipality is required';
+      isValid = false;
+    } else {
+      _municipalityError = null;
+    }
+
     if (_weight <= 0.0) {
       _weightError = 'Weight required';
       isValid = false;
@@ -347,19 +408,19 @@ class DirectDisposalViewModel extends ViewModel {
     }
 
     await _repository.recordDisposal(
-      customerName: _customerName.trim(),
-      customerPhone: _phone.trim(),
-      customerAddress: _customerAddress.trim(),
-      disposalType: mappedDisposalType,
-      wasteType: mappedWasteType,
-      wasteDescription: _wasteDescription.trim().isEmpty
-          ? 'Mixed waste'
-          : _wasteDescription.trim(),
-      weight: _weight,
-      disposalRate: _rate,
-      paymentStatus: _paymentStatus,
-      bagCount: _bagQuantity,
-    );
+        customerName: _customerName.trim(),
+        customerPhone: _phone.trim(),
+        customerAddress: _customerAddress.trim(),
+        disposalType: mappedDisposalType,
+        wasteType: mappedWasteType,
+        wasteDescription: _wasteDescription.trim().isEmpty
+            ? 'Mixed waste'
+            : _wasteDescription.trim(),
+        weight: _weight,
+        disposalRate: _rate,
+        paymentStatus: _paymentStatus,
+        bagCount: _bagQuantity,
+        localBody: (_selectedMunicipality?.name ?? _localBody).trim());
     await loadLogs();
     // Reset Form
     resetForm();
@@ -375,6 +436,9 @@ class DirectDisposalViewModel extends ViewModel {
     _customerName = '';
     _phone = '';
     _customerAddress = '';
+    _selectedMunicipality =
+        _municipalities.isNotEmpty ? _municipalities.first : null;
+    _localBody = _selectedMunicipality?.name ?? '';
     _disposalType = 'WALK IN';
     _wasteType = 'MIXED WASTE';
     _wasteDescription = '';
@@ -388,6 +452,7 @@ class DirectDisposalViewModel extends ViewModel {
     _nameError = null;
     _phoneError = null;
     _addressError = null;
+    _municipalityError = null;
     _weightError = null;
     _hasAttemptedSubmit = false;
     notifyListeners();

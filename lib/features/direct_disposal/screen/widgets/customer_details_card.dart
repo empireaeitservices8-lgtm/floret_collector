@@ -1,3 +1,4 @@
+import 'package:floret_collector/features/direct_disposal/screen/widgets/disposal_dropdown.dart';
 import 'package:floret_collector/features/direct_disposal/viewmodel/direct_disposal_view_model.dart';
 import 'package:flutter/material.dart';
 
@@ -249,6 +250,43 @@ Widget buildCustomerDetailsCard({
             padding: const EdgeInsets.only(left: 4),
             child: Text(
               vm.addressError!,
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+                color: Color(0xFFDC2626),
+              ),
+            ),
+          ),
+        ],
+        const SizedBox(height: 6),
+
+        // Muncipality Field
+        const Text(
+          'Municipality',
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: Color(0xFF0F172A),
+          ),
+        ),
+        const SizedBox(height: 5),
+        buildDisposalDropdown(
+          value: vm.selectedMunicipality,
+          items: vm.municipalityOptions,
+          isLoading: vm.isLoadingMunicipalities,
+          hintText: vm.municipalityOptions.isEmpty
+              ? 'No municipalities available'
+              : 'Select municipality',
+          onChanged: (val) {
+            if (val != null) vm.setMunicipality(val);
+          },
+        ),
+        if (vm.municipalityError != null) ...[
+          const SizedBox(height: 5),
+          Padding(
+            padding: const EdgeInsets.only(left: 4),
+            child: Text(
+              vm.municipalityError!,
               style: const TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w500,

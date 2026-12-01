@@ -4,7 +4,6 @@ import 'customer_details_card.dart';
 import 'disposal_info.dart';
 import 'payment_info.dart';
 
-// Top Tabs with Underline Indicator
 Widget buildTabs(DirectDisposalViewModel vm) {
   final isNewRecord = vm.selectedTab == DirectDisposalTab.newRecord;
 
@@ -148,7 +147,7 @@ Widget buildNewRecordForm({
 
         const SizedBox(height: 16),
 
-        // Card 2: Waste Parameters (Disposal Info)
+        // Card 2: Waste Parameters
         buildWasteParametersCard(
           vm: vm,
           descController: descController,

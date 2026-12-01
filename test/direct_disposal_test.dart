@@ -25,6 +25,7 @@ void main() {
         paymentMethod: 'ONLINE',
         paymentStatus: 'PENDING',
         formattedDate: '03 Oct 2026, 10:16 AM',
+        localBody: '',
       );
 
       expect(log.customerName, 'uiui');

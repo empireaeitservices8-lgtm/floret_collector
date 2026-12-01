@@ -24,7 +24,9 @@ class APIEndPoints {
   static const String notifications = '/api/notifications/';
 
   //billing
-  static const String billHistory = '/api/bill-history/';
+  //static const String billHistory = '/api/bill-history/';
+  static String billHistory(dynamic collectorId) =>
+      '/api/bill-history/?collector_id=$collectorId';
 
   //collection history
   static const String collectorHistory = '/api/collector-history/';
@@ -43,6 +45,11 @@ class APIEndPoints {
   //direct disposal
   static const String directDisposal = '/api/direct-disposal/';
   static const String directDisposalExport = '/api/direct-disposal/export/';
+  static String directDisposalPdf(dynamic id) =>
+      '/api/direct-disposal/pdf/?id=$id';
+
+  static const String getMuncipalaities =
+      'api/localbodies/?sync_from_user=true&district_id=2';
 
   //help & support
   static const String helpSupport = '/api/help-support/';

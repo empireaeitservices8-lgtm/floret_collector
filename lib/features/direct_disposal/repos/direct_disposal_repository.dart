@@ -72,6 +72,35 @@ class DirectDisposalRepository {
     return List.from(_logs);
   }
 
+  Future<List<MunicipalityModel>> fetchMunicipalities() async {
+    try {
+      final endpoint = APIEndPoints.getMuncipalaities.startsWith('/')
+          ? APIEndPoints.getMuncipalaities
+          : '/${APIEndPoints.getMuncipalaities}';
+      final response = await _apiClient.get(endpoint);
+      final data = response.data;
+      final List<dynamic>? rawList = data is List
+          ? data
+          : (data is Map && data['results'] is List)
+              ? data['results'] as List
+              : (data is Map && data['data'] is List)
+                  ? data['data'] as List
+                  : null;
+
+      if (rawList != null) {
+        return rawList
+            .whereType<Map>()
+            .map((item) =>
+                MunicipalityModel.fromJson(Map<String, dynamic>.from(item)))
+            .where((m) => m.name.isNotEmpty)
+            .toList();
+      }
+    } catch (e) {
+      debugPrint('DirectDisposalRepository fetchMunicipalities error: $e');
+    }
+    return [];
+  }
+
   // Future<Map<String, dynamic>?> fetchBagAssignment(
   //     [String? collectorId]) async {
   //   try {
@@ -116,6 +145,7 @@ class DirectDisposalRepository {
     String? wasteDescription,
     required double weight,
     required double disposalRate,
+    required String localBody,
     // int? localBody,
     // int? ward,
     required String paymentStatus,
@@ -149,7 +179,7 @@ class DirectDisposalRepository {
       'waste_description': wasteDescription ?? 'Mixed waste',
       'weight': weight,
       'disposal_rate': disposalRate,
-      // 'local_body': resolvedLocalBody,
+      'local_body': localBody,
       // 'ward': resolvedWard,
       'payment_status': paymentStatus.trim().toLowerCase(),
       'bag_count': bagCount,
@@ -193,6 +223,46 @@ class DirectDisposalRepository {
     return createdLog;
   }
 
+  Future<Map<String, dynamic>> _buildAuthHeaders() async {
+    String? token;
+    try {
+      if (getIt.isRegistered<TokenStorage>()) {
+        token = await getIt<TokenStorage>().getToken();
+      }
+    } catch (_) {}
+
+    return <String, dynamic>{
+      'accept': '*/*',
+      if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
+    };
+  }
+
+  Future<Response?> _downloadFile(
+    String url,
+    String savePath, {
+    Map<String, dynamic>? queryParameters,
+  }) async {
+    final headers = await _buildAuthHeaders();
+    try {
+      final res = await _apiClient.dio.download(
+        url,
+        savePath,
+        queryParameters: queryParameters,
+        options: Options(
+          method: 'GET',
+          headers: headers,
+          followRedirects: true,
+          validateStatus: (s) => s != null && s < 500,
+        ),
+      );
+      debugPrint('Dio download Response ($url): status=${res.statusCode}');
+      return res;
+    } catch (e) {
+      debugPrint('Dio download error ($url): $e');
+      return null;
+    }
+  }
+
   Future<Response?> exportDisposalLogs({String? collectorId}) async {
     final id = (collectorId != null && collectorId.trim().isNotEmpty)
         ? collectorId.trim()
@@ -202,19 +272,7 @@ class DirectDisposalRepository {
     debugPrint(
         'Calling direct disposal export API (GET): $url with collector_id: $id');
 
-    String? token;
-    try {
-      if (getIt.isRegistered<TokenStorage>()) {
-        token = await getIt<TokenStorage>().getToken();
-      }
-    } catch (_) {}
-
-    final headers = <String, dynamic>{
-      'accept': '*/*',
-    };
-    if (token != null && token.isNotEmpty) {
-      headers['Authorization'] = 'Bearer $token';
-    }
+    final headers = await _buildAuthHeaders();
 
     try {
       final res = await _apiClient.dio.get(
@@ -244,37 +302,20 @@ class DirectDisposalRepository {
     debugPrint(
         'Calling dio.download: $url with collector_id: $id to $savePath');
 
-    String? token;
-    try {
-      if (getIt.isRegistered<TokenStorage>()) {
-        token = await getIt<TokenStorage>().getToken();
-      }
-    } catch (_) {}
+    return _downloadFile(
+      url,
+      savePath,
+      queryParameters: {'collector_id': id},
+    );
+  }
 
-    final headers = <String, dynamic>{
-      'accept': '*/*',
-    };
-    if (token != null && token.isNotEmpty) {
-      headers['Authorization'] = 'Bearer $token';
-    }
+  Future<Response?> downloadDisposalPdf(dynamic id, String savePath) async {
+    final trimmedId = id?.toString().trim() ?? '';
+    if (trimmedId.isEmpty) return null;
 
-    try {
-      final res = await _apiClient.dio.download(
-        url,
-        savePath,
-        queryParameters: {'collector_id': id},
-        options: Options(
-          method: 'GET',
-          headers: headers,
-          followRedirects: true,
-          validateStatus: (s) => s != null && s < 500,
-        ),
-      );
-      debugPrint('Dio download Response: status=${res.statusCode}');
-      return res;
-    } catch (e) {
-      debugPrint('Dio download error: $e');
-      return null;
-    }
+    final url = APIEndPoints.directDisposalPdf(trimmedId);
+    debugPrint('Calling dio.download: $url to $savePath');
+
+    return _downloadFile(url, savePath);
   }
 }

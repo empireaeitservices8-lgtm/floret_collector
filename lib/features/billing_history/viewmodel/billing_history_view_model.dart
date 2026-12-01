@@ -71,16 +71,17 @@ class BillingHistoryViewModel extends ViewModel {
     }).toList();
   }
 
-  Future<void> loadBills({String? userName}) async {
+  Future<void> loadBills({int? collectorID}) async {
     isLoading = true;
     _errorMessage = null;
     notifyListeners();
 
     try {
-      _allBills = await _repository.fetchBills(userName: userName);
+      _allBills = await _repository.fetchBills(collecterID: collectorID);
     } catch (e) {
       debugPrint('Failed to load bills: $e');
-      _errorMessage = 'Unable to load billing history. Please check connection.';
+      _errorMessage =
+          'Unable to load billing history. Please check connection.';
     } finally {
       isLoading = false;
       notifyListeners();

@@ -1,3 +1,4 @@
+// ignore_for_file: public_member_api_docs, sort_constructors_first
 import 'package:intl/intl.dart';
 
 class DirectDisposalLogModel {
@@ -5,6 +6,7 @@ class DirectDisposalLogModel {
   final String customerName;
   final String phone;
   final String customerAddress;
+  final String localBody;
   final String disposalType;
   final String wasteType;
   final String wasteDescription;
@@ -25,6 +27,7 @@ class DirectDisposalLogModel {
     required this.customerName,
     required this.phone,
     required this.customerAddress,
+    required this.localBody,
     required this.disposalType,
     required this.wasteType,
     required this.wasteDescription,
@@ -120,6 +123,7 @@ class DirectDisposalLogModel {
       phone: (json['customer_phone'] ?? json['phone'])?.toString() ?? '',
       customerAddress:
           (json['customer_address'] ?? json['address'])?.toString() ?? '',
+      localBody: json['local_body']?.toString() ?? '',
       disposalType:
           (json['disposal_type'] ?? 'direct').toString().toUpperCase(),
       wasteType: json['waste_type']?.toString() ?? '',
@@ -137,6 +141,32 @@ class DirectDisposalLogModel {
       recordedBy: json['recorded_by']?.toString(),
       createdAt: parsedCreatedAt,
       bagCount: parsedBagCount,
+    );
+  }
+}
+
+class MunicipalityModel {
+  final int id;
+  final String name;
+  final String localbodyType;
+  final int? district;
+  final double rate;
+
+  const MunicipalityModel({
+    required this.id,
+    required this.name,
+    required this.localbodyType,
+    this.district,
+    this.rate = 0.0,
+  });
+
+  factory MunicipalityModel.fromJson(Map<String, dynamic> json) {
+    return MunicipalityModel(
+      id: int.tryParse(json['id']?.toString() ?? '') ?? 0,
+      name: json['name']?.toString().trim() ?? '',
+      localbodyType: json['localbody_type']?.toString().trim() ?? '',
+      district: int.tryParse(json['district']?.toString() ?? ''),
+      rate: double.tryParse(json['rate']?.toString() ?? '') ?? 0.0,
     );
   }
 }

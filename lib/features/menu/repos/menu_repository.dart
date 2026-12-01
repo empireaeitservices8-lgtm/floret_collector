@@ -215,17 +215,17 @@ class MenuRepository {
         // 2. Assigned vehicle details from API
         _apiClient
             .get(
-          APIEndPoints.getAssignVehicle,
-          queryParameters: {
-            'collector_id': collectorId,
-            'id': collectorId,
-          },
-        )
+              APIEndPoints.getAssignVehicle,
+              queryParameters: {
+                'collector_id': collectorId,
+                'id': collectorId,
+              },
+            )
             .timeout(const Duration(seconds: 4))
             .catchError((e) {
-          debugPrint('MenuRepository: Error fetching assigned vehicle: $e');
-          return null as dynamic;
-        }),
+              debugPrint('MenuRepository: Error fetching assigned vehicle: $e');
+              return null as dynamic;
+            }),
         // 3. Corresponding ward, local body, district of pickup from locations API
         _apiClient
             .get(APIEndPoints.locations)
@@ -237,27 +237,28 @@ class MenuRepository {
         // 4. Assigned bags & region details for this collector from bag-assignment API
         _apiClient
             .get(
-          APIEndPoints.bagAssignment,
-          queryParameters: {'collector_id': collectorId},
-        )
+              APIEndPoints.bagAssignment,
+              queryParameters: {'collector_id': collectorId},
+            )
             .timeout(const Duration(seconds: 4))
             .catchError((e) {
-          debugPrint('MenuRepository: Error fetching bag assignment: $e');
-          return null as dynamic;
-        }),
+              debugPrint('MenuRepository: Error fetching bag assignment: $e');
+              return null as dynamic;
+            }),
         // 5. Assigned routes (ward, local_body, district) from my-assigned-routes API
         _apiClient
             .get(
-          APIEndPoints.myAssignedRoutes,
-          queryParameters: {
-            'collector_name': nameToUse.isNotEmpty ? nameToUse : 'sanu'
-          },
-        )
+              APIEndPoints.myAssignedRoutes,
+              queryParameters: {
+                'collector_name': nameToUse.isNotEmpty ? nameToUse : 'sanu'
+              },
+            )
             .timeout(const Duration(seconds: 4))
             .catchError((e) {
-          debugPrint('MenuRepository: Error fetching my-assigned-routes: $e');
-          return null as dynamic;
-        }),
+              debugPrint(
+                  'MenuRepository: Error fetching my-assigned-routes: $e');
+              return null as dynamic;
+            }),
       ]);
 
       final dynamic profileRes = futures[0];
@@ -285,8 +286,8 @@ class MenuRepository {
           vehicleNumber = apiVehicleNumber.trim();
           collector['vehicle_number'] = vehicleNumber;
         }
-        final apiLocalBody = data['local_body']?.toString() ??
-            data['localBody']?.toString();
+        final apiLocalBody =
+            data['local_body']?.toString() ?? data['localBody']?.toString();
         if (apiLocalBody != null && apiLocalBody.trim().isNotEmpty) {
           localBody = apiLocalBody.trim();
           collector['local_body'] = localBody;
@@ -426,12 +427,12 @@ class MenuRepository {
               ward = cleanWard;
               collector['ward'] = ward;
             }
-            final lb = firstRoute['local_body']?.toString()?.trim() ?? '';
+            final lb = firstRoute['local_body']?.toString().trim() ?? '';
             if (lb.isNotEmpty) {
               localBody = lb;
               collector['local_body'] = localBody;
             }
-            final d = firstRoute['district']?.toString()?.trim() ?? '';
+            final d = firstRoute['district']?.toString().trim() ?? '';
             if (d.isNotEmpty) {
               district = d;
               collector['district'] = district;
