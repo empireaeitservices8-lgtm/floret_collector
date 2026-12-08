@@ -414,7 +414,7 @@ class _ConfirmAndPayScreenState extends State<ConfirmAndPayScreen> {
           Row(
             children: [
               IconButton(
-                onPressed: _viewModel.bagQuantity > 0
+                onPressed: _viewModel.bagQuantity > 1
                     ? _viewModel.decrementBagQuantity
                     : null,
                 icon: const Icon(Icons.remove_circle_outline, size: 24),

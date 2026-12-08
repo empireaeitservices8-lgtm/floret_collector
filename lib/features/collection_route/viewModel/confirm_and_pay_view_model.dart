@@ -85,7 +85,7 @@ class ConfirmAndPayViewModel extends ChangeNotifier {
 
   int _remainingBags = 0;
   int _assignedBags = 0;
-  int _bagQuantity = 0;
+  int _bagQuantity = 1;
   final double _bagPrice = 7.00;
   double _wasteWeight = 5.0;
   String _weightText = '5.0';
