@@ -86,4 +86,23 @@ class UserProfileModel {
       aadhaarPhoto: json['aadhaar_photo']?.toString() ?? '',
     );
   }
+
+  @override
+  String toString() {
+    return '''
+UserProfileModel(
+  collectorId: $collectorId,
+  name: $name,
+  phone: $phone,
+  vehicleName: $vehicleName,
+  vehicleStatus: $vehicleStatus,
+  regNo: $regNo,
+  ward: $ward,
+  localBody: $localBody,
+  district: $district,
+  aadhaarStatus: $aadhaarStatus,
+  aadhaarPhoto: $aadhaarPhoto
+)
+''';
+  }
 }

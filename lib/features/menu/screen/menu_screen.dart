@@ -229,31 +229,33 @@ class _MenuScreenState extends State<MenuScreen> {
                                               ),
                                             ),
                                             const SizedBox(width: 8),
-                                            Container(
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                horizontal: 6,
-                                                vertical: 2,
-                                              ),
-                                              decoration: BoxDecoration(
-                                                color: const Color(0xFFDCFCE7),
-                                                borderRadius:
-                                                    BorderRadius.circular(6),
-                                              ),
-                                              child: Text(
-                                                profile.vehicleStatus,
-                                                style: const TextStyle(
-                                                  fontSize: 10.5,
-                                                  fontWeight: FontWeight.w700,
-                                                  color: Color(0xFF16A34A),
+                                            if (profile.regNo.isNotEmpty)
+                                              Container(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                  horizontal: 6,
+                                                  vertical: 2,
+                                                ),
+                                                decoration: BoxDecoration(
+                                                  color:
+                                                      const Color(0xFFDCFCE7),
+                                                  borderRadius:
+                                                      BorderRadius.circular(6),
+                                                ),
+                                                child: Text(
+                                                  profile.vehicleStatus,
+                                                  style: const TextStyle(
+                                                    fontSize: 10.5,
+                                                    fontWeight: FontWeight.w700,
+                                                    color: Color(0xFF16A34A),
+                                                  ),
                                                 ),
                                               ),
-                                            ),
                                           ],
                                         ),
                                         const SizedBox(height: 4),
                                         Text(
-                                          'Reg No: ${profile.regNo}',
+                                          profile.regNo,
                                           style: const TextStyle(
                                             fontSize: 12.5,
                                             fontWeight: FontWeight.w500,
@@ -273,6 +275,7 @@ class _MenuScreenState extends State<MenuScreen> {
                                     padding: EdgeInsets.zero,
                                     constraints: const BoxConstraints(),
                                     onPressed: () async {
+                                      //  debugPrint('User Profile: $profile');
                                       final res =
                                           await vm.fetchVehicleAssignment();
                                       if (context.mounted) {

@@ -62,7 +62,7 @@ class MenuRepository {
           if (profile.district.isEmpty && savedD.isNotEmpty) {
             profile = profile.copyWith(district: savedD);
           }
-          if ((profile.ward.isEmpty || profile.ward == '39 - CHIRAKANI') &&
+          if ((profile.ward.isEmpty || profile.ward == '') &&
               savedWard.isNotEmpty) {
             profile = profile.copyWith(ward: savedWard);
           }
@@ -116,9 +116,9 @@ class MenuRepository {
           collectorId: collectorId,
           name: name,
           phone: phone,
-          vehicleName: vehicleName.isNotEmpty ? vehicleName : 'Toyota HiAce',
+          vehicleName: vehicleName.isNotEmpty ? vehicleName : '',
           vehicleStatus: vehicleStatus,
-          regNo: vehicleNumber.isNotEmpty ? vehicleNumber : 'KL-01-AB-1201',
+          regNo: vehicleNumber.isNotEmpty ? vehicleNumber : '',
           ward: savedWard.isNotEmpty ? savedWard : ward,
           localBody: localBody,
           district: district,
@@ -250,7 +250,7 @@ class MenuRepository {
             .get(
               APIEndPoints.myAssignedRoutes,
               queryParameters: {
-                'collector_name': nameToUse.isNotEmpty ? nameToUse : 'sanu'
+                'collector_name': nameToUse.isNotEmpty ? nameToUse : ''
               },
             )
             .timeout(const Duration(seconds: 4))
@@ -462,16 +462,16 @@ class MenuRepository {
       if (name.isEmpty) {
         name = sp.getString('saved_username') ??
             sp.getString(sp_keys.keyUserName) ??
-            'shyam';
+            '';
       }
       if (phone.isEmpty) {
-        phone = sp.getString(sp_keys.keyUseMobile) ?? '+91 82815 35237';
+        phone = sp.getString(sp_keys.keyUseMobile) ?? '';
       }
       if (vehicleName.isEmpty) {
-        vehicleName = 'Toyota HiAce';
+        vehicleName = 'Not Assigned';
       }
       if (vehicleNumber.isEmpty) {
-        vehicleNumber = 'KL-01-AB-1201';
+        vehicleNumber = 'Not Assigned';
       }
 
       final profile = UserProfileModel(
